@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lantern GP</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a12; overflow: hidden; font-family: 'Monospace', monospace; }
+    canvas { display: block; position: absolute; top: 0; left: 0; }
+    #ui-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    #start-screen, #pause-menu, #results-screen {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(10, 10, 18, 0.95); border: 2px solid #ffaa00; border-radius: 8px;
+      padding: 32px; text-align: center; color: #ffaa00; z-index: 10; pointer-events: auto;
+      min-width: 320px;
+    }
+    #start-screen h1, #results-screen h1 { font-size: 2.5rem; margin-bottom: 8px; text-shadow: 0 0 16px #ffaa00; }
+    #start-screen p, #results-screen p { color: #ccc; margin: 8px 0; }
+    .controls { font-size: 0.85rem; color: #888; margin-top: 16px; line-height: 1.8; }
+    .controls kbd { background: #222; border: 1px solid #444; padding: 2px 6px; border-radius: 3px; }
+    button { background: #ffaa00; border: none; color: #0a0a12; padding: 12px 32px; font-size: 1.1rem; font-weight: bold; border-radius: 4px; cursor: pointer; margin-top: 16px; transition: background 0.1s; }
+    button:hover { background: #ffcc33; }
+    #countdown { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 8rem; color: #ffaa00; text-shadow: 0 0 32px #ffaa00; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+    #countdown.visible { opacity: 1; }
+    #lap-counter { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); color: #ffaa00; font-size: 1.8rem; font-weight: bold; background: rgba(10, 10, 18, 0.85); padding: 6px 24px; border-radius: 20px; border: 1px solid #ffaa00; text-shadow: 0 0 8px #ffaa00; z-index: 20; pointer-events: none; }
+    #position { position: absolute; top: 16px; right: 16px; color: #ffaa00; font-size: 1.3rem; text-shadow: 0 0 8px #ffaa00; z-index: 5; pointer-events: none; }
+    #speedometer { position: absolute; bottom: 16px; left: 16px; color: #ffaa00; font-size: 1.1rem; text-shadow: 0 0 8px #ffaa00; z-index: 5; pointer-events: none; }
+    #minimap { position: absolute; bottom: 16px; right: 16px; width: 180px; height: 180px; border: 2px solid #ffaa00; border-radius: 4px; background: rgba(0,0,0,0.7); z-index: 5; pointer-events: none; }
+    #item-display { position: absolute; bottom: 200px; right: 16px; width: 64px; height: 64px; border: 2px solid #ffaa00; border-radius: 4px; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; font-size: 2rem; z-index: 5; pointer-events: none; }
+    .hidden { display: none !important; }
+    .result-row { display: flex; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid #333; font-family: monospace; }
+    .result-row.winner { background: rgba(255, 170, 0, 0.15); }
+    .result-row .pos { color: #ffaa00; min-width: 40px; }
+    .result-row .name { flex: 1; text-align: left; padding: 0 16px; }
+    .result-row .time { color: #888; min-width: 80px; text-align: right; }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="ui-overlay">
+    <div id="lap-counter">Lap 1/3</div>
+    <div id="position">1st</div>
+    <div id="speedometer">0 km/h</div>
+    <canvas id="minimap"></canvas>
+    <div id="item-display">—</div>
+    <div id="countdown">3</div>
+    <div id="start-screen">
+      <h1>Lantern GP</h1>
+      <p>The Festival of Lights Grand Prix</p>
+      <div class="controls">
+        <kbd>↑</kbd><kbd>W</kbd> Accelerate &nbsp; <kbd>←</kbd><kbd>A</kbd> / <kbd>→</kbd><kbd>D</kbd> Steer<br>
+        <kbd>Shift</kbd> Drift &nbsp; <kbd>Space</kbd> Use Item<br>
+        <kbd>Mouse Click</kbd> Start / Restart
+      </div>
+      <button id="start-btn">Start Race</button>
+    </div>
+    <div id="pause-menu" class="hidden">
+      <h1>Paused</h1>
+      <p>Click or press Escape to resume</p>
+      <button id="resume-btn">Resume</button>
+    </div>
+    <div id="results-screen" class="hidden">
+      <h1>Race Complete</h1>
+      <p id="result-message"></p>
+      <div id="results-list"></div>
+      <button id="restart-btn">Race Again</button>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
